@@ -1,0 +1,8 @@
+node_modules/
+data/ai-config.json
+data/trades.json
+data/*.log
+*.log
+.env
+.DS_Store
+screenshots/

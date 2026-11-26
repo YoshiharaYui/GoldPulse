@@ -1,0 +1,655 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#080a0f" />
+    <meta
+      name="description"
+      content="金脉 GoldPulse：实时监控上海黄金交易所 Au99.99 金价，记录买卖交易台账并可视化盈亏，结合国际金价、汇率、技术指标与地缘资讯一键生成 AI 局势研判。"
+    />
+    <title>金脉 GoldPulse · 国内黄金实时监控 · 交易台账 · AI 研判</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="aurora" aria-hidden="true">
+      <span class="aurora-gold"></span>
+      <span class="aurora-blue"></span>
+      <span class="noise"></span>
+    </div>
+
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="金脉 GoldPulse 首页">
+        <span class="brand-mark">Au</span>
+        <span class="brand-text"><strong>金脉</strong><em>GOLDPULSE</em></span>
+      </a>
+      <div class="topbar-center">
+        <span class="market-badge" id="marketBadge"><i></i><span id="marketLabel">连接中</span></span>
+        <span class="center-divider"></span>
+        <span class="session-note" id="sessionNote">上海黄金交易所 · Au99.99</span>
+      </div>
+      <div class="top-actions">
+        <div class="clock"><span id="clockTime">--:--:--</span><small>北京时间</small></div>
+        <button class="icon-btn" id="refreshBtn" type="button" title="立即刷新" aria-label="立即刷新">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+            <path d="M20 11a8 8 0 1 0-2.34 5.66" />
+            <path d="M20 4v7h-7" />
+          </svg>
+        </button>
+        <button class="icon-btn" id="settingsBtn" type="button" title="AI 与模型设置" aria-label="AI 与模型设置">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+            <circle cx="12" cy="12" r="3.2" />
+            <path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 .6 1.7 1.7 0 0 0-.4 1.1V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 8.6 19.4a1.7 1.7 0 0 0-1.88.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-.6-1 1.7 1.7 0 0 0-1.1-.4H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 8.6a1.7 1.7 0 0 0-.34-1.88l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-.6 1.7 1.7 0 0 0 .4-1.1V3a2 2 0 1 1 4 0v.09A1.7 1.7 0 0 0 15.4 4.6a1.7 1.7 0 0 0 1.88-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.14.36.36.7.6 1 .3.3.68.44 1.1.4H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51.6Z" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="page">
+      <section class="hero">
+        <div class="hero-copy">
+          <div class="eyebrow">
+            <span class="pulse-dot"></span>
+            上海黄金交易所 · <span id="quoteName">Au99.99</span>
+            <span class="live-tag">LIVE</span>
+          </div>
+          <div class="price-line">
+            <span class="price-currency">¥</span>
+            <span class="price-value" id="priceValue">--</span>
+            <span class="price-unit">元 / 克</span>
+            <span class="change-badge" id="changeBadge">--</span>
+          </div>
+          <div class="price-sub">
+            <span>今开 <b id="openValue">--</b></span>
+            <span>最高 <b id="highValue">--</b></span>
+            <span>最低 <b id="lowValue">--</b></span>
+            <span>昨收 <b id="prevCloseValue">--</b></span>
+            <span>成交额 <b id="amountValue">--</b></span>
+          </div>
+          <div class="hero-note">
+            <span class="status-dot" id="dataDot"></span>
+            <span id="dataNote">正在接入实时行情...</span>
+          </div>
+        </div>
+
+        <div class="hero-cards">
+          <div class="mini-stat">
+            <div class="mini-head"><span>国际金价</span><em>XAU/USD</em></div>
+            <strong id="intlPrice">--</strong>
+            <div class="mini-foot"><small>美元/盎司</small><span id="intlChange">--</span></div>
+          </div>
+          <div class="mini-stat">
+            <div class="mini-head"><span>折算人民币</span><em>SYNC</em></div>
+            <strong id="intlCny">--</strong>
+            <div class="mini-foot"><small>元/克</small><span class="premium-pill" id="premiumValue">--</span></div>
+          </div>
+          <div class="mini-stat">
+            <div class="mini-head"><span>美元 / 人民币</span><em>USD/CNY</em></div>
+            <strong id="fxRate">--</strong>
+            <div class="mini-foot"><small>在岸汇率</small><span id="fxChange">--</span></div>
+          </div>
+          <div class="mini-stat accent">
+            <div class="mini-head"><span>AI 研判状态</span><em>INTEL</em></div>
+            <strong class="mini-ai" id="miniAiState">待命</strong>
+            <div class="mini-foot"><small id="miniAiModel">本地引擎</small><span id="miniAiTime">--</span></div>
+          </div>
+        </div>
+      </section>
+
+      <div class="ticker" aria-label="宏观市场快照">
+        <span class="ticker-label">宏观快照</span>
+        <div class="ticker-track" id="macroTrack">
+          <span class="ticker-placeholder">正在加载美元、白银、原油与风险资产...</span>
+        </div>
+      </div>
+
+      <section class="dashboard-grid">
+        <article class="panel chart-panel">
+          <header class="panel-head">
+            <div>
+              <p class="panel-kicker">PRICE ACTION</p>
+              <h2>国内金价走势</h2>
+            </div>
+            <div class="range-tabs" id="rangeTabs" role="tablist" aria-label="选择时间范围">
+              <button type="button" data-range="1d" class="active" role="tab" aria-selected="true">日内</button>
+              <button type="button" data-range="5d" role="tab" aria-selected="false">5 日</button>
+              <button type="button" data-range="1m" role="tab" aria-selected="false">1 月</button>
+              <button type="button" data-range="3m" role="tab" aria-selected="false">3 月</button>
+            </div>
+          </header>
+          <div class="chart-meta">
+            <span id="chartRangeLabel">日内分钟线</span>
+            <i></i>
+            <span id="chartSource">东方财富 · 上海黄金交易所</span>
+            <span class="chart-hint">悬停查看价格与成交量</span>
+          </div>
+          <div id="mainChart" class="chart" aria-label="国内金价走势图"></div>
+          <footer class="chart-foot">
+            <span class="legend"><i></i><b>Au99.99</b><span id="chartFromTo">--</span></span>
+            <span id="chartUpdated">更新于 --</span>
+          </footer>
+        </article>
+
+        <aside class="side-stack">
+          <article class="panel ai-panel">
+            <div class="ai-aurora" aria-hidden="true"></div>
+            <div class="ai-head">
+              <div class="ai-orb"><span>✦</span></div>
+              <div>
+                <p class="panel-kicker">AI INTELLIGENCE</p>
+                <h2>局势 × 金价 研判</h2>
+              </div>
+              <span class="ai-mode" id="aiModeBadge">本地引擎</span>
+            </div>
+            <p class="ai-desc">
+              把实时金价、技术指标与最新地缘资讯交给 AI，拆解避险传导、情景概率与关键价位。
+            </p>
+            <div class="ai-teaser">
+              <div class="teaser-top">
+                <span class="teaser-label">当前研判</span>
+                <span class="teaser-time" id="aiTeaserTime">尚未生成</span>
+              </div>
+              <p id="aiTeaserText">点击下方按钮，生成第一份「国际局势 × 金价」分析。</p>
+              <button class="text-btn teaser-view" id="viewLastAiBtn" type="button" hidden>查看上次报告 →</button>
+            </div>
+            <button class="primary-btn" id="analyzeBtn" type="button">
+              <span class="spark">✦</span>
+              开始 AI 深度分析
+              <span class="arrow">→</span>
+            </button>
+            <div class="ai-foot">
+              <span id="aiEta">通常 10–40 秒</span>
+              <span id="aiStatusText">未配置模型时自动使用本地引擎</span>
+            </div>
+          </article>
+
+          <article class="panel session-panel">
+            <header class="panel-head compact">
+              <div>
+                <p class="panel-kicker">MARKET CLOCK</p>
+                <h3>市场状态</h3>
+              </div>
+              <span class="status-chip" id="marketStatusChip">--</span>
+            </header>
+            <div class="session-now">
+              <span class="session-dot" id="sessionDot"></span>
+              <div>
+                <strong id="sessionTitle">--</strong>
+                <span id="sessionDetail">--</span>
+              </div>
+            </div>
+            <div class="session-next">
+              <span>下一节点</span>
+              <b id="sessionNext">--</b>
+            </div>
+            <div class="session-hours">
+              <div><span>日盘</span><b>09:00–11:30 / 13:30–15:30</b></div>
+              <div><span>夜盘</span><b>20:00–次日 02:30</b></div>
+            </div>
+          </article>
+        </aside>
+      </section>
+
+      <section class="lower-grid">
+        <article class="panel indicators-panel">
+          <header class="panel-head compact">
+            <div>
+              <p class="panel-kicker">TECHNICALS</p>
+              <h2>技术仪表盘</h2>
+            </div>
+            <span class="asof" id="indAsOf">日线 · --</span>
+          </header>
+          <div class="ind-grid">
+            <div class="ind-card">
+              <span class="ind-label">趋势结构</span>
+              <strong id="indTrend">--</strong>
+              <div class="ind-bar"><i id="trendFill"></i></div>
+              <small id="indTrendDetail">等待日线数据</small>
+            </div>
+            <div class="ind-card">
+              <span class="ind-label">RSI (14)</span>
+              <strong id="indRsi">--</strong>
+              <div class="rsi-meter"><b id="rsiMarker"></b></div>
+              <small id="rsiLabel">中性区间</small>
+            </div>
+            <div class="ind-card">
+              <span class="ind-label">20 日波动率</span>
+              <strong id="indVol">--</strong>
+              <div class="ind-bar"><i id="volFill"></i></div>
+              <small>年化 · 基于日收益率</small>
+            </div>
+            <div class="ind-card">
+              <span class="ind-label">20 日区间位置</span>
+              <strong id="indPos">--</strong>
+              <div class="range-meter"><i id="posFill"></i><b id="posMarker"></b></div>
+              <small id="rangeText">--</small>
+            </div>
+          </div>
+          <div class="levels">
+            <div><span>支撑位</span><b id="levelSupport">--</b></div>
+            <div><span>阻力位</span><b id="levelResistance">--</b></div>
+            <div><span>均线结构</span><b id="levelMa">--</b></div>
+          </div>
+          <div class="quick-stats">
+            <div><span>今日振幅</span><b id="dayAmp">--</b></div>
+            <div><span>5 日涨跌</span><b id="change5d">--</b></div>
+            <div><span>20 日涨跌</span><b id="change20d">--</b></div>
+            <div><span>ATR</span><b id="atrPct">--</b></div>
+          </div>
+        </article>
+
+        <article class="panel news-panel">
+          <header class="panel-head compact">
+            <div>
+              <p class="panel-kicker">GEOPOLITICAL PULSE</p>
+              <h2>地缘与宏观资讯</h2>
+            </div>
+            <span class="news-live"><i></i>实时扫描</span>
+          </header>
+          <div class="news-list" id="newsList">
+            <div class="news-skeleton"><i></i><span></span><span></span></div>
+            <div class="news-skeleton"><i></i><span></span><span></span></div>
+            <div class="news-skeleton"><i></i><span></span><span></span></div>
+          </div>
+          <footer class="news-foot">
+            <span id="newsStats">正在扫描全球资讯...</span>
+            <button class="text-btn" id="refreshNewsBtn" type="button">刷新资讯</button>
+          </footer>
+        </article>
+      </section>
+
+      <section class="panel portfolio-panel" id="portfolioPanel">
+        <header class="panel-head portfolio-head">
+          <div>
+            <p class="panel-kicker">TRADE JOURNAL</p>
+            <h2>交易台账与盈亏</h2>
+            <p class="portfolio-sub">记录真实买卖成交 · 移动加权平均成本 · 不含手续费</p>
+          </div>
+          <div class="portfolio-head-actions">
+            <button class="ghost-btn" id="addTradeBtn" type="button"><span>＋</span> 记录交易</button>
+            <button class="text-btn danger" id="clearTradesBtn" type="button" hidden>清空台账</button>
+          </div>
+        </header>
+
+        <div class="portfolio-kpis">
+          <div class="portfolio-kpi total">
+            <span>总盈亏 <em>元</em></span>
+            <strong id="pTotalPnl">--</strong>
+            <small id="pTotalPct">累计收益率 --</small>
+          </div>
+          <div class="portfolio-kpi">
+            <span>已实现盈亏</span>
+            <strong id="pRealized">--</strong>
+            <small>卖出部分结转</small>
+          </div>
+          <div class="portfolio-kpi">
+            <span>浮动盈亏</span>
+            <strong id="pUnrealized">--</strong>
+            <small id="pValuationNote">按现价估值</small>
+          </div>
+          <div class="portfolio-kpi">
+            <span>当前持仓</span>
+            <strong id="pPosition">--</strong>
+            <small id="pAvgCost">均价 --</small>
+          </div>
+          <div class="portfolio-kpi">
+            <span>当前市值</span>
+            <strong id="pMarketValue">--</strong>
+            <small id="pCurrentPrice">现价 --</small>
+          </div>
+        </div>
+
+        <div class="portfolio-ai-banner">
+          <div class="portfolio-ai-copy">
+            <span class="portfolio-ai-icon">✦</span>
+            <div>
+              <strong>AI 持仓诊断</strong>
+              <p>结合持仓成本、浮盈亏、技术面与地缘资讯，给出持仓评价、走势预测和条件化建议。分析会将持仓摘要发送给当前模型服务。</p>
+            </div>
+          </div>
+          <div class="portfolio-ai-actions">
+            <button class="ghost-btn" id="portfolioAiBtn" type="button">打开诊断 <span>→</span></button>
+            <button class="text-btn portfolio-ai-view" id="viewLastPortfolioAiBtn" type="button" hidden>查看上次诊断 →</button>
+          </div>
+        </div>
+
+        <div class="portfolio-main">
+          <div class="portfolio-chart-card">
+            <div class="subhead">
+              <span>累计盈亏走势</span>
+              <span id="portfolioChartMeta">--</span>
+            </div>
+            <div id="portfolioChart" class="portfolio-chart"></div>
+            <div class="portfolio-chart-empty" id="portfolioChartEmpty">
+              <span>✦</span>
+              <p>记录第一笔交易后，这里会显示累计盈亏曲线。</p>
+            </div>
+          </div>
+          <aside class="portfolio-side">
+            <div class="portfolio-side-row"><span>交易笔数</span><b id="pCounts">--</b></div>
+            <div class="portfolio-side-row"><span>累计买入</span><b id="pBuyAmount">--</b></div>
+            <div class="portfolio-side-row"><span>累计卖出</span><b id="pSellAmount">--</b></div>
+            <div class="portfolio-side-row"><span>已平仓胜率</span><b id="pWinRate">--</b></div>
+            <div class="portfolio-side-row"><span>结息累计</span><b id="pInterestVolume">--</b></div>
+            <div class="portfolio-side-row"><span>记录区间</span><b id="pRange">--</b></div>
+            <p class="portfolio-method">
+              <b>计算口径</b> 卖出按当时移动加权平均成本结转；总盈亏 = 已实现 + 浮动；
+              收益率 = 总盈亏 / 累计买入金额。结息或成交量四舍五入可能留下微小持仓，请以银行流水为准。
+            </p>
+          </aside>
+        </div>
+
+        <div class="trade-table-card">
+          <div class="subhead">
+            <span>交易明细</span>
+            <span id="tradeCountLabel">0 笔</span>
+          </div>
+          <div class="trade-table-wrap">
+            <table class="trade-table" id="tradeTable" hidden>
+              <thead>
+                <tr>
+                  <th>时间</th>
+                  <th>方向</th>
+                  <th>成交价</th>
+                  <th>交易量</th>
+                  <th>金额</th>
+                  <th>实现盈亏</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody id="tradeRows"></tbody>
+            </table>
+            <div class="trade-empty" id="tradeEmpty">
+              <div class="trade-empty-icon">＋</div>
+              <strong>还没有交易记录</strong>
+              <p>记录买入和卖出后，自动计算持仓成本、已实现/浮动盈亏与走势。</p>
+              <button class="primary-btn compact-btn" id="tradeEmptyAdd" type="button">记录第一笔交易</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <footer class="site-foot">
+        <span>数据仅供研究参考，不构成任何投资建议。</span>
+        <span>行情可能存在延迟 · 上金所 / 东方财富 / 新浪财经 / Google 新闻</span>
+      </footer>
+    </main>
+
+    <div class="modal-shell" id="aiModal" aria-hidden="true">
+      <div class="modal-backdrop" data-close="ai"></div>
+      <section class="drawer ai-drawer" role="dialog" aria-modal="true" aria-labelledby="aiDrawerTitle">
+        <header class="drawer-head">
+          <div class="drawer-title">
+            <span class="ai-orb small"><span>✦</span></span>
+            <div>
+              <p class="panel-kicker">GOLDPULSE INTELLIGENCE</p>
+              <h2 id="aiDrawerTitle">AI 局势研判</h2>
+            </div>
+          </div>
+          <div class="drawer-actions">
+            <span class="ai-mode" id="aiModalMode">本地引擎</span>
+            <button class="icon-btn" type="button" data-close="ai" aria-label="关闭">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m6 6 12 12M18 6 6 18" /></svg>
+            </button>
+          </div>
+        </header>
+
+        <div class="drawer-body">
+          <div class="question-box">
+            <label for="aiQuestion">补充关注点 <span>可选</span></label>
+            <div class="question-row">
+              <input
+                id="aiQuestion"
+                maxlength="200"
+                placeholder="例如：中东局势升级会如何影响金价？"
+                autocomplete="off"
+              />
+              <button class="ghost-btn" id="aiRunBtn" type="button">生成研判</button>
+            </div>
+            <p class="question-hint">我会把实时行情、技术指标与最新资讯一并交给模型，回答会随数据变化。</p>
+          </div>
+
+          <div class="ai-loading" id="aiLoading" hidden>
+            <div class="loader-orbit"><i></i><span>✦</span></div>
+            <strong id="aiLoadTitle">正在汇总实时行情...</strong>
+            <p id="aiLoadSub">读取 Au99.99 报价、汇率与技术指标</p>
+            <div class="stage-track" id="stageTrack">
+              <span class="active"></span><span></span><span></span><span></span>
+            </div>
+            <div class="loader-bars"><i></i><i></i><i></i><i></i><i></i></div>
+          </div>
+
+          <div class="ai-empty" id="aiEmpty">
+            <div class="empty-orb">✦</div>
+            <h3>让数据自己说话</h3>
+            <p>点击「开始 AI 深度分析」，生成地缘政治与金价关系的结构化研判。</p>
+            <button class="primary-btn compact-btn" id="aiEmptyRun" type="button">开始分析 <span class="arrow">→</span></button>
+          </div>
+
+          <div class="ai-report" id="aiReport" hidden></div>
+        </div>
+
+        <footer class="drawer-foot">
+          <span id="aiFootMeta">数据驱动 · 非投资建议</span>
+          <div class="drawer-foot-actions">
+            <button class="text-btn" id="copyReportBtn" type="button" hidden>复制报告</button>
+            <button class="text-btn" id="downloadReportBtn" type="button" hidden>导出 Markdown</button>
+          </div>
+        </footer>
+      </section>
+    </div>
+
+    <div class="modal-shell" id="settingsModal" aria-hidden="true">
+      <div class="modal-backdrop" data-close="settings"></div>
+      <section class="dialog settings-dialog" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+        <header class="drawer-head">
+          <div class="drawer-title">
+            <span class="settings-mark">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                <circle cx="12" cy="12" r="3.2" />
+                <path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 .6 1.7 1.7 0 0 0-.4 1.1V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 8.6 19.4a1.7 1.7 0 0 0-1.88.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-.6-1 1.7 1.7 0 0 0-1.1-.4H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 8.6a1.7 1.7 0 0 0-.34-1.88l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-.6 1.7 1.7 0 0 0 .4-1.1V3a2 2 0 1 1 4 0v.09A1.7 1.7 0 0 0 15.4 4.6a1.7 1.7 0 0 0 1.88-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.14.36.36.7.6 1 .3.3.68.44 1.1.4H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51.6Z" />
+              </svg>
+            </span>
+            <div>
+              <p class="panel-kicker">MODEL SETTINGS</p>
+              <h2 id="settingsTitle">AI 模型设置</h2>
+            </div>
+          </div>
+          <button class="icon-btn" type="button" data-close="settings" aria-label="关闭">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m6 6 12 12M18 6 6 18" /></svg>
+          </button>
+        </header>
+
+        <div class="settings-body">
+          <div class="settings-banner" id="settingsStatus">
+            <span class="status-dot"></span>
+            <div><strong>正在读取模型配置...</strong><small>请稍候</small></div>
+          </div>
+
+          <label class="field">
+            <span>服务商</span>
+            <select id="providerSelect">
+              <option value="deepseek">DeepSeek</option>
+              <option value="openai">OpenAI</option>
+              <option value="ollama">Ollama 本地</option>
+              <option value="custom">自定义 OpenAI 兼容接口</option>
+            </select>
+          </label>
+
+          <div class="form-grid">
+            <label class="field">
+              <span>接口地址</span>
+              <input id="baseUrlInput" type="url" spellcheck="false" placeholder="https://api.deepseek.com/v1" />
+            </label>
+            <label class="field">
+              <span>模型名称</span>
+              <input id="modelInput" type="text" spellcheck="false" placeholder="deepseek-flash" />
+            </label>
+          </div>
+
+          <label class="field">
+            <span>API Key <em id="keyState">未配置</em></span>
+            <input id="apiKeyInput" type="password" spellcheck="false" placeholder="sk-...（留空则保持现有密钥）" autocomplete="new-password" />
+            <small>密钥仅写入本机 <code>data/ai-config.json</code>，不会返回给浏览器，也不会写入日志。</small>
+          </label>
+
+          <div class="settings-note">
+            <span>✦</span>
+            <p>
+              支持任何 OpenAI 兼容接口。没有 API Key 也可以使用内置量化研判引擎；配置后，
+              「AI 深度分析」会自动调用大模型，失败时无缝回退到本地引擎。
+            </p>
+          </div>
+
+          <div class="settings-actions">
+            <button class="primary-btn compact-btn" id="saveSettingsBtn" type="button">保存配置</button>
+            <button class="ghost-btn" id="testSettingsBtn" type="button">测试连接</button>
+            <button class="text-btn danger" id="clearSettingsBtn" type="button">清除配置</button>
+          </div>
+          <p class="settings-hint" id="settingsHint"></p>
+        </div>
+      </section>
+    </div>
+
+    <div class="modal-shell" id="portfolioAiModal" aria-hidden="true">
+      <div class="modal-backdrop" data-close="portfolioAi"></div>
+      <section class="drawer ai-drawer" role="dialog" aria-modal="true" aria-labelledby="portfolioAiTitle">
+        <header class="drawer-head">
+          <div class="drawer-title">
+            <span class="ai-orb small"><span>✦</span></span>
+            <div>
+              <p class="panel-kicker">POSITION INTELLIGENCE</p>
+              <h2 id="portfolioAiTitle">AI 持仓诊断</h2>
+            </div>
+          </div>
+          <div class="drawer-actions">
+            <span class="ai-mode" id="portfolioAiMode">本地引擎</span>
+            <button class="icon-btn" type="button" data-close="portfolioAi" aria-label="关闭">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m6 6 12 12M18 6 6 18" /></svg>
+            </button>
+          </div>
+        </header>
+
+        <div class="drawer-body">
+          <div class="question-box">
+            <label for="portfolioAiQuestion">想重点了解什么？ <span>可选</span></label>
+            <div class="question-row">
+              <input
+                id="portfolioAiQuestion"
+                maxlength="200"
+                placeholder="例如：当前持仓应该继续持有、减仓，还是清理零头？"
+                autocomplete="off"
+              />
+              <button class="ghost-btn" id="portfolioAiRun" type="button">生成诊断</button>
+            </div>
+            <p class="question-hint">会把持仓摘要、成交记录、当前行情与资讯发送给已配置的模型；未配置时使用本地持仓引擎。</p>
+          </div>
+
+          <div class="ai-loading" id="portfolioAiLoading" hidden>
+            <div class="loader-orbit"><i></i><span>✦</span></div>
+            <strong id="portfolioAiLoadTitle">正在汇总持仓与成本...</strong>
+            <p id="portfolioAiLoadSub">读取持仓均价、浮盈亏与交易结构</p>
+            <div class="stage-track" id="portfolioAiStageTrack">
+              <span class="active"></span><span></span><span></span><span></span>
+            </div>
+            <div class="loader-bars"><i></i><i></i><i></i><i></i><i></i></div>
+          </div>
+
+          <div class="ai-empty" id="portfolioAiEmpty">
+            <div class="empty-orb">✦</div>
+            <h3>让 AI 复盘你的持仓</h3>
+            <p>评价当前成本与浮盈亏，推演未来 2–4 周情景，并给出带触发条件的操作建议。</p>
+            <button class="primary-btn compact-btn" id="portfolioAiStartBtn" type="button">开始诊断 <span class="arrow">→</span></button>
+          </div>
+
+          <div class="ai-report" id="portfolioAiReport" hidden></div>
+        </div>
+
+        <footer class="drawer-foot">
+          <span id="portfolioAiFootMeta">数据驱动 · 非投资建议</span>
+          <div class="drawer-foot-actions">
+            <button class="text-btn" id="copyPortfolioAiBtn" type="button" hidden>复制报告</button>
+            <button class="text-btn" id="downloadPortfolioAiBtn" type="button" hidden>导出 Markdown</button>
+          </div>
+        </footer>
+      </section>
+    </div>
+
+    <div class="modal-shell" id="tradeModal" aria-hidden="true">
+      <div class="modal-backdrop" data-close="trade"></div>
+      <section class="dialog trade-dialog" role="dialog" aria-modal="true" aria-labelledby="tradeModalTitle">
+        <header class="drawer-head">
+          <div class="drawer-title">
+            <span class="trade-mark">¥</span>
+            <div>
+              <p class="panel-kicker">TRADE ENTRY</p>
+              <h2 id="tradeModalTitle">记录交易</h2>
+            </div>
+          </div>
+          <button class="icon-btn" type="button" data-close="trade" aria-label="关闭">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m6 6 12 12M18 6 6 18" /></svg>
+          </button>
+        </header>
+
+        <form class="trade-form" id="tradeForm" novalidate>
+          <div class="trade-side-toggle" id="tradeSideToggle" role="group" aria-label="交易方向">
+            <button type="button" data-side="buy" class="active">买入</button>
+            <button type="button" data-side="sell">卖出</button>
+            <button type="button" data-side="interest">结息</button>
+          </div>
+
+          <div class="form-grid" id="tradeFormGrid">
+            <label class="field">
+              <span>成交时间 <em>北京时间</em></span>
+              <input id="tradeTime" type="datetime-local" required />
+            </label>
+            <label class="field" id="tradePriceField">
+              <span>成交价 <em>元/克</em></span>
+              <input id="tradePrice" type="number" min="0.01" step="0.01" required />
+            </label>
+          </div>
+
+          <label class="field">
+            <span id="tradeVolumeLabel">交易量 <em>克</em></span>
+            <input id="tradeVolume" type="number" min="0.000001" step="0.000001" placeholder="例如 10" required />
+          </label>
+
+          <div class="quick-amounts" id="quickTradeAmounts">
+            <span>快捷数量</span>
+            <button type="button" data-amount="1">1g</button>
+            <button type="button" data-amount="5">5g</button>
+            <button type="button" data-amount="10">10g</button>
+            <button type="button" data-amount="50">50g</button>
+            <button type="button" data-amount="100">100g</button>
+          </div>
+          <div class="quick-amounts" id="quickInterestAmounts" hidden>
+            <span>快捷结息</span>
+            <button type="button" data-amount="0.0001">0.0001g</button>
+            <button type="button" data-amount="0.0003">0.0003g</button>
+            <button type="button" data-amount="0.0006">0.0006g</button>
+            <button type="button" data-amount="0.001">0.001g</button>
+          </div>
+
+          <div class="trade-preview">
+            <div><span id="tradeAmountLabel">成交金额</span><b id="tradeAmount">--</b></div>
+            <div><span>当前持仓</span><b id="tradeAvailable">--</b></div>
+          </div>
+
+          <p class="trade-hint" id="tradeHint">记录实际成交，不会自动下单；卖出数量不能超过当时的持仓。</p>
+          <p class="form-error" id="tradeError" hidden></p>
+
+          <div class="trade-form-actions">
+            <button class="primary-btn" type="submit" id="tradeSubmit">保存记录</button>
+            <button class="ghost-btn" type="button" data-close="trade">取消</button>
+          </div>
+        </form>
+      </section>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script src="/vendor/echarts.min.js"></script>
+    <script src="/app.js" defer></script>
+  </body>
+</html>

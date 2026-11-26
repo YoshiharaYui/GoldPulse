@@ -1,0 +1,15 @@
+{
+  "name": "goldpulse",
+  "version": "1.0.0",
+  "private": true,
+  "description": "金脉 GoldPulse · 国内黄金实时行情与 AI 地缘研判仪表盘",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
