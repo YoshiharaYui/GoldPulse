@@ -1380,6 +1380,21 @@ async function runPortfolioAnalysis(questionOverride) {
   }
 }
 
+function renderFocusBlock(question, focus) {
+  const q = String(question || '').trim();
+  const answer = String(focus || '').trim();
+  if (!q && !answer) return '';
+  return `<section class="focus-card">
+    <div class="focus-head"><span>◈</span> 关注点回应</div>
+    ${q ? `<div class="focus-question"><span>你的补充关注</span><p>${escapeHtml(q)}</p></div>` : ''}
+    ${
+      answer
+        ? `<div class="focus-answer"><span>针对关注点的回答</span><p>${escapeHtml(answer)}</p></div>`
+        : '<div class="focus-answer"><p>本次输出未单列关注点回答，可重新生成或参考下方分析。</p></div>'
+    }
+  </section>`;
+}
+
 function renderPortfolioAiReport(payload) {
   const analysis = payload?.analysis;
   if (!analysis) return;
@@ -1435,6 +1450,7 @@ function renderPortfolioAiReport(payload) {
   const generated = analysis.generatedAt ? formatDateTime(analysis.generatedAt) : formatDateTime(new Date());
   const elapsed = meta.elapsedMs ? `${(meta.elapsedMs / 1000).toFixed(1)}s` : '--';
   const positionText = formatVolume(context.position ?? state.portfolio?.summary?.position ?? 0);
+  const focusBlock = renderFocusBlock(payload.question, analysis.focus);
 
   const report = $('#portfolioAiReport');
   report.innerHTML = `${staleNotice}${notice}
@@ -1448,6 +1464,7 @@ function renderPortfolioAiReport(payload) {
       <p class="report-summary">${escapeHtml(analysis.summary || '')}</p>
       <div class="confidence-bar"><i style="width:${Math.max(0, Math.min(100, Number(analysis.confidence) || 0))}%"></i></div>
     </div>
+    ${focusBlock}
     <div class="report-two-col">
       <section class="report-block">
         <h3><span>◈</span> 持仓评价</h3>
@@ -1511,6 +1528,14 @@ function portfolioAnalysisMarkdown(payload) {
     `- 置信度：${analysis.confidence ?? '--'}%`,
     `- 模型：${analysis.model || meta.model || '--'}`,
     '',
+    ...(payload.question || analysis.focus
+      ? [
+          '## 关注点回应',
+          ...(payload.question ? [`**你的补充关注：** ${payload.question}`, ''] : []),
+          analysis.focus || '本次输出未单列关注点回答。',
+          '',
+        ]
+      : []),
     '## 持仓评价',
     analysis.positionReview || '',
     '',
@@ -1736,6 +1761,7 @@ function renderReport(payload, { quiet = false } = {}) {
   const generated = analysis.generatedAt ? formatDateTime(analysis.generatedAt) : formatDateTime(new Date());
   const elapsed = meta.elapsedMs ? `${(meta.elapsedMs / 1000).toFixed(1)}s` : '--';
   const newsCount = payload.context?.newsCount;
+  const focusBlock = renderFocusBlock(payload.question, analysis.focus);
 
   const report = $('#aiReport');
   report.innerHTML = `${notice}
@@ -1749,6 +1775,7 @@ function renderReport(payload, { quiet = false } = {}) {
       <p class="report-summary">${escapeHtml(analysis.summary || '')}</p>
       <div class="confidence-bar"><i style="width:${Math.max(0, Math.min(100, Number(analysis.confidence) || 0))}%"></i></div>
     </div>
+    ${focusBlock}
     <div class="report-two-col">
       <section class="report-block">
         <h3><span>◈</span> 地缘传导</h3>
@@ -1984,6 +2011,14 @@ function buildReportMarkdown(payload) {
     `- 立场：${stanceText(analysis.stance)}`,
     `- 置信度：${analysis.confidence ?? '--'}%`,
     '',
+    ...(payload.question || analysis.focus
+      ? [
+          '## 关注点回应',
+          ...(payload.question ? [`**你的补充关注：** ${payload.question}`, ''] : []),
+          analysis.focus || '本次输出未单列关注点回答。',
+          '',
+        ]
+      : []),
     '## 地缘传导',
     analysis.geopolitics || '',
     '',

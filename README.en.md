@@ -49,6 +49,7 @@ It has **zero runtime npm dependencies**. ECharts is bundled locally and the ser
 
 - **Market AI review**: combines live quotes, technicals, FX and news to analyze geopolitics vs. gold
 - **Portfolio AI diagnosis**: reviews the current position, forecasts the next 2–4 weeks, highlights risks and returns 3–5 conditional suggestions
+- Optional focus question: the report shows your question and a dedicated answer at the top
 - Copy report or export Markdown
 - Falls back to local rule-based engines when no model is configured or the API call fails
 
