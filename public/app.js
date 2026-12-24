@@ -467,7 +467,11 @@ function initChart() {
 function renderChart(payload) {
   const chart = initChart();
   if (!chart) return;
-  const points = payload?.points || [];
+  const rawPoints = payload?.points || [];
+  const points = rawPoints.filter((point) => {
+    const price = Number(point?.price);
+    return Number.isFinite(price) && price > 0;
+  });
   const meta = payload?.meta || {};
   if (!points.length) {
     chart.clear();
