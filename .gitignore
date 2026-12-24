@@ -6,3 +6,4 @@ data/*.log
 .env
 .DS_Store
 screenshots/
+data/live-ticks.json
