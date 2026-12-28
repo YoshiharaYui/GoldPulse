@@ -661,7 +661,7 @@ function renderChart(payload) {
   chart.clear();
   chart.setOption(option, true);
   const metaRange = RANGE_META[payload.range] || RANGE_META['1d'];
-  $('#chartRangeLabel').textContent = metaRange.label;
+  $('#chartRangeLabel').textContent = meta.label || metaRange.label;
   $('#chartSource').textContent = meta.source || metaRange.source;
   $('#chartFromTo').textContent = `${String(points[0].t).replace(/^20\d\d-/, '')} → ${String(points.at(-1).t).replace(/^20\d\d-/, '')}`;
   $('#chartUpdated').textContent = `更新于 ${formatTime(new Date(), true)}`;
@@ -690,7 +690,21 @@ async function loadHistory(range = state.range, { silent = false } = {}) {
     renderChart(payload);
   } catch (error) {
     if (requestId !== state.historyRequest) return;
-    initChart()?.hideLoading();
+    const chart = initChart();
+    chart?.hideLoading();
+    if (chart) {
+      chart.clear();
+      chart.setOption({
+        graphic: {
+          type: 'text',
+          left: 'center',
+          top: 'middle',
+          style: { text: `走势加载失败：${error.message}`, fill: '#ff647c', fontSize: 11 },
+        },
+      });
+    }
+    $('#chartFromTo').textContent = '--';
+    $('#chartUpdated').textContent = '加载失败';
     if (!silent) toast(`走势加载失败：${error.message}`, 'error');
   }
 }
